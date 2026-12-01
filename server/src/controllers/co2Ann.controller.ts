@@ -38,16 +38,17 @@ export async function submitCo2AnnAnalysis(req: AuthedRequest, res: Response) {
 }
 
 // POST /api/co2-ann/analyze-upload  (multipart/form-data)
-// Fields: gas ("SO2" | "CH4" | "CO2"), label? (free text), data (one combined
-// csv/tsv/xlsx: date, the gas reading, temperature, ws, pressure,
+// Fields: gas ("SO2" | "CH4" | "CO2" | "H2S"), label? (free text), data (one
+// combined csv/tsv/xlsx: date, the gas reading, temperature, ws, pressure,
 // precipitation). Same queue, worker and result shape as the satellite
 // route - only where the data comes from differs.
+// H2S is upload-only: no satellite source exists for it yet.
 export async function submitCo2AnnUpload(req: AuthedRequest, res: Response) {
   const { gas, label } = req.body ?? {};
   const file = req.file;
 
-  if (gas !== "SO2" && gas !== "CH4" && gas !== "CO2") {
-    return res.status(400).json({ error: "gas must be one of SO2, CH4, CO2." });
+  if (gas !== "SO2" && gas !== "CH4" && gas !== "CO2" && gas !== "H2S") {
+    return res.status(400).json({ error: "gas must be one of SO2, CH4, CO2, H2S." });
   }
   if (!file) {
     return res.status(400).json({ error: "A data file is required (field name: data)." });

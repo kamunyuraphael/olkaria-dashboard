@@ -19,7 +19,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "What does the ANN file need?",
-    a: "One file with a date column, the gas reading (co2, ch4 or so2), temperature, ws (wind speed), pressure and precipitation. Daily records, at least 205 days. Hourly data is averaged to daily for you; weekly or monthly data isn't supported yet.",
+    a: "One file with a date column, the gas reading, temperature, wind speed, pressure and precipitation. CO₂, SO₂ and H₂S use daily records (at least 205, 180 and 180 days respectively); CH₄ uses weekly records (at least 104 weeks), and daily CH₄ is averaged to weeks for you. For SO₂, CH₄ and H₂S, relative humidity, solar radiation and soil moisture are optional extras. Use Download template on the ANN page to see the exact headers. Hourly data is averaged to daily for you; monthly data isn't supported.",
   },
   {
     q: "What do the dispersion files need?",
@@ -68,6 +68,7 @@ export function HelpView({ onNavigate }: { onNavigate: (p: Page) => void }) {
             <button className={outlineBtn} onClick={() => downloadTemplate("CO2")}>ANN template (CO₂)</button>
             <button className={outlineBtn} onClick={() => downloadTemplate("CH4")}>ANN template (CH₄)</button>
             <button className={outlineBtn} onClick={() => downloadTemplate("SO2")}>ANN template (SO₂)</button>
+            <button className={outlineBtn} onClick={() => downloadTemplate("H2S")}>ANN template (H₂S)</button>
             <button className={outlineBtn} onClick={() => downloadText("met-example.csv", sampleMetCsv())}>Dispersion weather example</button>
             <button className={outlineBtn} onClick={() => downloadText("sources-example.csv", sampleSourcesCsv("CO2"))}>Dispersion sources example</button>
           </div>

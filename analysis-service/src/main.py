@@ -207,14 +207,17 @@ def dispersion_analyze_upload(
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+UPLOAD_GASES = (*SUPPORTED_GASES, "H2S")  # H2S is upload-only (no satellite source)
+
+
 @app.post("/co2-ann/analyze-upload")
 def co2_ann_analyze_upload(gas: str = Form(...), data: UploadFile = File(...), background: bool = False):
     """Same forecast as /co2-ann/analyze, but fed from one combined
     user-uploaded file (date, gas reading, weather columns) instead of a
     satellite fetch. Validation problems come back as 422 with a readable
     message, which the server surfaces as the job's failure reason."""
-    if gas not in SUPPORTED_GASES:
-        raise HTTPException(status_code=422, detail=f"gas must be one of {list(SUPPORTED_GASES)}")
+    if gas not in UPLOAD_GASES:
+        raise HTTPException(status_code=422, detail=f"gas must be one of {list(UPLOAD_GASES)}")
     tmp = Path(tempfile.mkdtemp(prefix="annupload-"))
     try:
         suffix = Path(data.filename or "").suffix or ".csv"

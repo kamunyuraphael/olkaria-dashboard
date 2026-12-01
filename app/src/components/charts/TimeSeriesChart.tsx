@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { PlaceholderBox } from "@/components/ui/PlaceholderBox";
 import { fmt } from "@/lib/forecastMetrics";
+import { outlineBtn } from "@/components/ui/PageShell";
 import type { Co2AnnResult } from "@/models/co2ann.types";
 
 const WIDTH = 720;
@@ -74,16 +76,27 @@ export function TimeSeriesChart({
   data,
   unit,
   onExport,
+  caption,
 }: {
   data?: Co2AnnResult["timeSeries"];
   unit?: string;
   onExport?: () => void;
+  caption?: string;
 }) {
+  const [copied, setCopied] = useState(false);
+  const copyCaption = () => {
+    if (!caption) return;
+    navigator.clipboard.writeText(caption).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
+
   return (
     <Card className="p-4 sm:p-5 shrink-0">
       <div className="flex items-center justify-between mb-4 gap-4 flex-wrap">
         <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">Actual vs. Predicted Concentration</h3>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 flex-wrap">
           <div className="flex items-center gap-4 text-xs text-[var(--color-text-tertiary)]">
             <span className="flex items-center gap-1.5">
               <span className="w-5 h-0.5 bg-[var(--color-primary)] rounded" />
@@ -98,14 +111,21 @@ export function TimeSeriesChart({
               Observed
             </span>
           </div>
-          {onExport && (
-            <button
-              onClick={onExport}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--color-primary)] text-[var(--color-primary)] text-xs font-medium hover:bg-[var(--color-primary-subtle)] transition-colors cursor-pointer"
-            >
-              Save image
-            </button>
-          )}
+          <div className="flex items-center gap-2 no-print">
+            {caption && (
+              <button onClick={copyCaption} className={`${outlineBtn} !py-1.5 !px-3 !text-xs`}>
+                {copied ? "Copied!" : "Copy caption"}
+              </button>
+            )}
+            {onExport && (
+              <button
+                onClick={onExport}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--color-primary)] text-[var(--color-primary)] text-xs font-medium hover:bg-[var(--color-primary-subtle)] transition-colors cursor-pointer"
+              >
+                Save image
+              </button>
+            )}
+          </div>
         </div>
       </div>
       {data && data.dates.length > 0 ? (

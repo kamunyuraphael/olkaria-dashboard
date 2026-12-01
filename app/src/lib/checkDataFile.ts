@@ -13,10 +13,22 @@ const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 const ANN_ALIASES: Record<string, string[]> = {
   date: ["date", "datetime", "timestamp", "time", "day"],
-  temperature: ["temperature", "temp", "airtemperature", "t2m"],
-  ws: ["ws", "windspeed", "wind", "windspeedms"],
-  pressure: ["pressure", "pres", "airpressure", "surfacepressure"],
-  precipitation: ["precipitation", "precip", "rain", "rainfall", "tp"],
+  temperature: ["temperature", "temp", "airtemperature", "t2m", "temperaturec", "tempc"],
+  ws: ["ws", "windspeed", "wind", "windspeedms", "windspeedmps"],
+  pressure: ["pressure", "pres", "airpressure", "surfacepressure", "pressurehpa"],
+  precipitation: ["precipitation", "precip", "rain", "rainfall", "tp", "precipitationmm", "precipmm"],
+};
+const GAS_ALIASES: Record<Gas, string[]> = {
+  CO2: ["co2"],
+  SO2: ["so2", "so2coldensity", "so2columndensity", "so2concentration"],
+  CH4: ["ch4", "ch4xch4", "xch4", "ch4concentration"],
+  H2S: ["h2s", "h2sconcentration", "hydrogensulfide", "hydrogensuphide"],
+};
+const MIN_ROWS: Record<Gas, { n: number; unit: string }> = {
+  CO2: { n: 205, unit: "daily" },
+  SO2: { n: 180, unit: "daily" },
+  CH4: { n: 104, unit: "weekly" },
+  H2S: { n: 180, unit: "daily" },
 };
 
 const MET_COLS = ["Year", "Month", "Day", "Hour", "Cloud Cover (Oktas)", "Wind Speed (km/h)", "Wind Direction (°)"];
@@ -49,23 +61,23 @@ export async function checkAnnFile(file: File, gas: Gas): Promise<FileCheck | nu
   const errors: string[] = [];
   const warnings: string[] = [];
   const have = new Set(header.map(norm));
-  const wantGas = norm(gas);
 
   const find = (names: string[]) => names.some((n) => have.has(n));
   if (!find(ANN_ALIASES.date)) errors.push("No date column found (expected something like “date”).");
-  if (!have.has(wantGas)) {
-    const other = (["co2", "ch4", "so2"] as const).filter((g) => g !== wantGas && have.has(g));
+  if (!find(GAS_ALIASES[gas])) {
+    const other = (["CO2", "CH4", "SO2", "H2S"] as const).find((g) => g !== gas && find(GAS_ALIASES[g]));
     errors.push(
-      other.length
-        ? `No “${wantGas}” column. This file looks like ${other[0].toUpperCase()} data. Change the gas above or fix the header.`
-        : `No “${wantGas}” column found for the gas you selected.`
+      other
+        ? `No ${gas} column. This file looks like ${other} data. Change the gas above or fix the header.`
+        : `No ${gas} column found for the gas you selected.`
     );
   }
   for (const k of ["temperature", "ws", "pressure", "precipitation"]) {
     if (!find(ANN_ALIASES[k])) errors.push(`Missing weather column “${k}”.`);
   }
-  if (!truncated && rows < 205) errors.push(`Only ${rows} rows. At least 205 daily records are needed.`);
-  else if (!truncated && rows < 400) warnings.push(`${rows} rows is on the short side; more history gives a steadier forecast.`);
+  const min = MIN_ROWS[gas];
+  if (!truncated && rows < min.n) errors.push(`Only ${rows} rows. At least ${min.n} ${min.unit} records are needed.`);
+  else if (!truncated && gas !== "CH4" && rows < 400) warnings.push(`${rows} rows is on the short side; more history gives a steadier forecast.`);
 
   return { errors, warnings, summary: errors.length ? undefined : `${truncated ? "400k+ bytes" : rows + " rows"} · ${header.length} columns · looks good` };
 }

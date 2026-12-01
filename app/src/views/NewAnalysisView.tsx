@@ -10,9 +10,9 @@ import { AnnResults } from "@/components/results/AnnResults";
 import { useQueryParams, type AnnPrefill } from "@/controllers/useQueryParams";
 import { useAnalysisJob } from "@/controllers/useAnalysisJob";
 import { SATELLITE_ENABLED, isGasEnabled } from "@/lib/features";
-import { downloadTemplate, UPLOAD_REQUIREMENTS } from "@/lib/uploadTemplate";
+import { downloadTemplate, uploadRequirements } from "@/lib/uploadTemplate";
 
-const GAS_NAME = { SO2: "SO₂", CH4: "CH₄", CO2: "CO₂" } as const;
+const GAS_NAME: Record<string, string> = { SO2: "SO₂", CH4: "CH₄", CO2: "CO₂", H2S: "H₂S" };
 
 export function NewAnalysisView({ prefill }: { prefill?: AnnPrefill | null }) {
   const q = useQueryParams(prefill);
@@ -49,7 +49,7 @@ export function NewAnalysisView({ prefill }: { prefill?: AnnPrefill | null }) {
       : `${q.lat.toFixed(2)}°, ${q.lng.toFixed(2)}°`;
 
   return (
-    <PageShell title="ANN" subtitle={SATELLITE_ENABLED ? "Forecast a gas from satellite data or from your own readings" : "Forecast CO₂ from your own daily readings"} wide>
+    <PageShell title="ANN" subtitle={SATELLITE_ENABLED ? "Forecast a gas from satellite data or from your own readings" : "Forecast CO₂, CH₄, SO₂ or H₂S from your own readings"} wide>
       <AnnInputs
         lat={q.lat}
         lng={q.lng}
@@ -96,7 +96,7 @@ export function NewAnalysisView({ prefill }: { prefill?: AnnPrefill | null }) {
       )}
 
       {job.status === "idle" && (!SATELLITE_ENABLED || source === "upload") && (
-        <AnalysisUploadEmptyState requirements={UPLOAD_REQUIREMENTS} onDownloadTemplate={() => downloadTemplate(q.gas)} />
+        <AnalysisUploadEmptyState requirements={uploadRequirements(q.gas)} onDownloadTemplate={() => downloadTemplate(q.gas)} gas={q.gas} />
       )}
       {job.isRunning && <AnalysisRunningState label={runLabel} onStop={job.cancel} />}
       {job.status === "cancelled" && <AnalysisStoppedState onRetry={() => job.runAnalysis()} />}

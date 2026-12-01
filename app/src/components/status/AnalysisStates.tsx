@@ -90,17 +90,35 @@ export function AnalysisFailedState({
   );
 }
 
-export function AnalysisUploadEmptyState({ requirements, onDownloadTemplate }: { requirements: string; onDownloadTemplate: () => void }) {
+const GAS_NAME: Record<string, string> = { CO2: "CO₂", CH4: "CH₄", SO2: "SO₂", H2S: "H₂S" };
+
+export function AnalysisUploadEmptyState({
+  requirements,
+  onDownloadTemplate,
+  gas,
+}: {
+  requirements: string;
+  onDownloadTemplate: () => void;
+  gas?: string;
+}) {
+  const gasLabel = gas ? GAS_NAME[gas] ?? gas : null;
   return (
     <div className="flex items-center justify-center py-10 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl">
       <div className="max-w-sm text-center px-6">
-        <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">Run on your own data</h3>
+        {gasLabel && (
+          <span className="inline-block mb-3 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--color-primary-subtle)] text-[var(--color-primary)] border border-[var(--color-primary)]/20">
+            {gasLabel}
+          </span>
+        )}
+        <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">
+          {gasLabel ? `Upload your ${gasLabel} readings` : "Run on your own data"}
+        </h3>
         <p className="mt-1.5 text-sm text-[var(--color-text-tertiary)] leading-relaxed">{requirements}</p>
         <button
           onClick={onDownloadTemplate}
           className="mt-5 px-4 py-2 border border-[var(--color-primary)] text-[var(--color-primary)] text-sm font-medium rounded-lg hover:bg-[var(--color-primary-subtle)] transition-colors cursor-pointer"
         >
-          Download CSV template
+          Download {gasLabel ?? "CSV"} template
         </button>
       </div>
     </div>

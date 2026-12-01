@@ -1,6 +1,6 @@
 import type { Gas } from "@/models/analysis.types";
 import type { DispersionGas } from "@/models/dispersion.types";
-import { GAS_COLUMN } from "@/lib/uploadTemplate";
+import { isWeekly, uploadColumns } from "@/lib/uploadTemplate";
 
 // Deterministic pseudo-random so the sample is the same every time.
 function rng(seed: number) {
@@ -14,24 +14,32 @@ function rng(seed: number) {
 const BASE: Record<Gas, { mean: number; amp: number; noise: number }> = {
   CO2: { mean: 415, amp: 4, noise: 0.8 },
   CH4: { mean: 1900, amp: 25, noise: 6 },
-  SO2: { mean: 9, amp: 2.5, noise: 0.8 },
+  SO2: { mean: 1e-4, amp: 2e-5, noise: 2e-5 },
+  H2S: { mean: 4.2e-5, amp: 8e-6, noise: 6e-6 },
 };
 
-/** ~14 months of made-up daily readings in the exact upload format. For trying the tool out only. */
+/** Made-up readings in the exact upload format (daily for CO2 and SO2, weekly for CH4). For trying the tool out only. */
 export function sampleAnnCsv(gas: Gas): string {
   const r = rng(7);
   const b = BASE[gas];
+  const weekly = isWeekly(gas);
+  const n = weekly ? 130 : 420;
+  const stepMs = (weekly ? 7 : 1) * 86400000;
+  const perYear = weekly ? 52 : 365;
   const start = Date.UTC(2023, 0, 1);
-  const rows = [`date,${GAS_COLUMN[gas]},temperature,ws,pressure,precipitation`];
-  for (let i = 0; i < 420; i++) {
-    const d = new Date(start + i * 86400000).toISOString().slice(0, 10);
-    const season = Math.sin((i / 365) * 2 * Math.PI);
+  const rows = [uploadColumns(gas).join(",")];
+  for (let i = 0; i < n; i++) {
+    const d = new Date(start + i * stepMs).toISOString().slice(0, 10);
+    const season = Math.sin((i / perYear) * 2 * Math.PI);
     const temp = 19 + 3 * season + (r() - 0.5) * 3;
     const ws = Math.max(0.3, 3 + 1.2 * Math.sin(i / 9) + (r() - 0.5) * 1.5);
     const pres = 845 + 2 * season + (r() - 0.5) * 2;
     const rain = r() < 0.2 ? r() * 8 : 0;
-    const gasV = b.mean + b.amp * season - 0.6 * (ws - 3) * (b.amp / 4) + 0.2 * (temp - 19) + (r() - 0.5) * b.noise * 2;
-    rows.push([d, gasV.toFixed(2), temp.toFixed(1), ws.toFixed(2), pres.toFixed(1), rain.toFixed(1)].join(","));
+    const gasV = b.mean + b.amp * season - 0.6 * (ws - 3) * (b.amp / 4) + (0.2 * (temp - 19) * b.amp) / 4 + (r() - 0.5) * b.noise * 2;
+    const g = gas === "SO2" || gas === "H2S" ? gasV.toExponential(4) : gasV.toFixed(2);
+    const base = [d, g, temp.toFixed(1), ws.toFixed(2), pres.toFixed(1), rain.toFixed(1)];
+    if (gas !== "CO2") base.push((60 + 10 * season + (r() - 0.5) * 10).toFixed(0), (18 + 4 * season + (r() - 0.5) * 3).toFixed(1), (0.25 + 0.03 * season + (r() - 0.5) * 0.02).toFixed(3));
+    rows.push(base.join(","));
   }
   return rows.join("\n") + "\n";
 }

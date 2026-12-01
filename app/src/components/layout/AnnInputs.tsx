@@ -2,7 +2,7 @@ import { Card } from "@/components/ui/Card";
 import { FileSlot } from "@/components/upload/FileSlot";
 import { inputClass, labelClass, primaryBtn } from "@/components/ui/PageShell";
 import { DATA_FILE_ACCEPT, DATA_FILE_FORMAT_LABEL } from "@/lib/fileFormats";
-import { GAS_COLUMN, downloadTemplate } from "@/lib/uploadTemplate";
+import { GAS_COLUMN, downloadTemplate, uploadColumns } from "@/lib/uploadTemplate";
 import { HelpTip } from "@/components/ui/HelpTip";
 import { FileCheckNotice, hasBlockingError } from "@/components/upload/FileCheckNotice";
 import { useFileCheck } from "@/controllers/useFileCheck";
@@ -48,6 +48,7 @@ const GASES: { id: Gas; label: string; disabled?: boolean }[] = (
     { id: "CO2", label: "CO₂" },
     { id: "CH4", label: "CH₄" },
     { id: "SO2", label: "SO₂" },
+    { id: "H2S", label: "H₂S" },
   ] as { id: Gas; label: string }[]
 ).map((g) => (isGasEnabled(g.id) ? g : { ...g, label: `${g.label} · soon`, disabled: true }));
 
@@ -143,7 +144,7 @@ export function AnnInputs(p: AnnInputsProps) {
               <input type="text" maxLength={120} value={p.label} onChange={(e) => p.onLabelChange(e.target.value)} placeholder="e.g. Well pad 3" className={inputClass} />
             </div>
             <p className="text-xs text-[var(--color-text-quaternary)] leading-relaxed">
-              Needs columns <span className="font-mono">date, {GAS_COLUMN[p.gas]}, temperature, ws, pressure, precipitation</span>.{" "}
+              Needs columns <span className="font-mono">{uploadColumns(p.gas).join(", ")}</span>{p.gas === "CO2" ? "" : " (the last three are optional)"}.{" "}
               <button type="button" onClick={() => downloadTemplate(p.gas)} className="text-[var(--color-primary)] hover:underline cursor-pointer">
                 Download template
               </button>{" · "}
