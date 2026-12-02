@@ -38,8 +38,6 @@ const analysisJobSchema = new Schema(
       type: {
         // Which gas this satellite ANN run targets. Jobs created before SO2/CH4
         // were wired up have no value stored, so they read back as CO2.
-        // H2S is upload-only so it never appears here, but is excluded from the
-        // enum to keep coordinate jobs satellite-safe.
         gas: { type: String, enum: ["SO2", "CH4", "CO2"], default: "CO2" },
         latitude: { type: Number, required: true },
         longitude: { type: Number, required: true },
@@ -56,8 +54,7 @@ const analysisJobSchema = new Schema(
     // uploads existed have no value stored, so they read back as satellite.
     dataSource: { type: String, enum: ["satellite", "upload"], default: "satellite" },
     // Gas for upload jobs (satellite jobs keep theirs inside `coordinates`).
-    // H2S is upload-only, so it appears here but not in coordinates.gas.
-    gas: { type: String, enum: ["SO2", "CH4", "CO2", "H2S"] },
+    gas: { type: String, enum: ["SO2", "CH4", "CO2"] },
     // Free-text site/dataset label the user typed, shown on the results.
     siteLabel: { type: String },
 

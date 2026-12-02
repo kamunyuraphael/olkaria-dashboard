@@ -60,14 +60,6 @@ GAS_SPECS: dict[str, dict] = {
         train_frac=0.80, val_frac=0.10, l2=5e-3, dropout=0.4, noise=0.0, patience=12,
         order=(2, 1, 1), seasonal=(1, 1, 0, 52), future_steps=-(-FUTURE_DAYS // 7), min_rows=104,
     ),
-    # H2S: daily like SO2 but lighter model (fewer well measurements than satellite column density).
-    # SARIMA (1,1,1)(0,0,0,7): daily ground data is non-stationary so one difference; seasonal
-    # period 7 for a weekly diurnal cycle from geothermal venting.
-    "H2S": dict(
-        target="h2s", step="daily", lookback=14, size="light",
-        train_frac=0.70, val_frac=0.15, l2=1e-3, dropout=0.3, noise=0.01, patience=10,
-        order=(1, 1, 1), seasonal=(0, 0, 0, 7), future_steps=FUTURE_DAYS, min_rows=180,
-    ),
 }
 
 # Canonical driver name -> (notebook column, label shown to the user).
@@ -95,7 +87,6 @@ _ALIASES["soil"] = {"soilmoisture", "soilmoisturem3m3", "soilwater", "swvl1", "v
 _TARGET_ALIASES = {
     "SO2": {"so2", "so2coldensity", "so2columndensity", "so2concentration"},
     "CH4": {"ch4", "ch4xch4", "xch4", "ch4concentration"},
-    "H2S": {"h2s", "h2sconcentration", "hydrogensulfide", "hydrogensuphide"},
 }
 
 
@@ -266,6 +257,9 @@ def _sarima_forecast(train: np.ndarray, steps: int, spec: dict) -> tuple[np.ndar
     try:
         fit = SARIMAX(
             train, order=spec["order"], seasonal_order=spec["seasonal"],
+            # With no differencing SARIMAX has no level term and forecasts decay to zero,
+            # so include a constant (the series mean) in that case.
+            trend="c" if spec["order"][1] == 0 and spec["seasonal"][1] == 0 else "n",
             enforce_stationarity=False, enforce_invertibility=False,
         ).fit(disp=False)
         pred = np.asarray(fit.get_forecast(steps=steps).predicted_mean, dtype=float)

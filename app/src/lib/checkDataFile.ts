@@ -22,13 +22,11 @@ const GAS_ALIASES: Record<Gas, string[]> = {
   CO2: ["co2"],
   SO2: ["so2", "so2coldensity", "so2columndensity", "so2concentration"],
   CH4: ["ch4", "ch4xch4", "xch4", "ch4concentration"],
-  H2S: ["h2s", "h2sconcentration", "hydrogensulfide", "hydrogensuphide"],
 };
 const MIN_ROWS: Record<Gas, { n: number; unit: string }> = {
   CO2: { n: 205, unit: "daily" },
   SO2: { n: 180, unit: "daily" },
   CH4: { n: 104, unit: "weekly" },
-  H2S: { n: 180, unit: "daily" },
 };
 
 const MET_COLS = ["Year", "Month", "Day", "Hour", "Cloud Cover (Oktas)", "Wind Speed (km/h)", "Wind Direction (°)"];
@@ -65,7 +63,7 @@ export async function checkAnnFile(file: File, gas: Gas): Promise<FileCheck | nu
   const find = (names: string[]) => names.some((n) => have.has(n));
   if (!find(ANN_ALIASES.date)) errors.push("No date column found (expected something like “date”).");
   if (!find(GAS_ALIASES[gas])) {
-    const other = (["CO2", "CH4", "SO2", "H2S"] as const).find((g) => g !== gas && find(GAS_ALIASES[g]));
+    const other = (["CO2", "CH4", "SO2"] as const).find((g) => g !== gas && find(GAS_ALIASES[g]));
     errors.push(
       other
         ? `No ${gas} column. This file looks like ${other} data. Change the gas above or fix the header.`

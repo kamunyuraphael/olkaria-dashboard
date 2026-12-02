@@ -12,7 +12,7 @@ import { useAnalysisJob } from "@/controllers/useAnalysisJob";
 import { SATELLITE_ENABLED, isGasEnabled } from "@/lib/features";
 import { downloadTemplate, uploadRequirements } from "@/lib/uploadTemplate";
 
-const GAS_NAME: Record<string, string> = { SO2: "SO₂", CH4: "CH₄", CO2: "CO₂", H2S: "H₂S" };
+const GAS_NAME: Record<string, string> = { SO2: "SO₂", CH4: "CH₄", CO2: "CO₂" };
 
 export function NewAnalysisView({ prefill }: { prefill?: AnnPrefill | null }) {
   const q = useQueryParams(prefill);
@@ -49,7 +49,7 @@ export function NewAnalysisView({ prefill }: { prefill?: AnnPrefill | null }) {
       : `${q.lat.toFixed(2)}°, ${q.lng.toFixed(2)}°`;
 
   return (
-    <PageShell title="ANN" subtitle={SATELLITE_ENABLED ? "Forecast a gas from satellite data or from your own readings" : "Forecast CO₂, CH₄, SO₂ or H₂S from your own readings"} wide>
+    <PageShell title="ANN" subtitle={SATELLITE_ENABLED ? "Forecast a gas from satellite data or from your own readings" : "Forecast CO₂, SO₂ or CH₄ from your own readings"} wide>
       <AnnInputs
         lat={q.lat}
         lng={q.lng}

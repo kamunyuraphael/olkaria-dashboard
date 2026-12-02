@@ -33,9 +33,10 @@ export function CorrelationHeatmapCard({ data, gas }: { data?: Co2AnnResult["cor
                     }}
                   />
                 </div>
-                <span className="w-14 shrink-0 text-right font-mono text-xs text-[var(--color-text-secondary)]">
+                <span className="w-16 shrink-0 text-right font-mono text-xs text-[var(--color-text-secondary)]">
                   {c.r > 0 ? "+" : ""}
                   {c.r.toFixed(2)}
+                  {c.p !== undefined && c.p < 0.05 && <span title={`p = ${c.p < 0.001 ? "<0.001" : c.p.toFixed(3)}`} aria-label="statistically significant"> {c.p < 0.001 ? "***" : c.p < 0.01 ? "**" : "*"}</span>}
                 </span>
               </div>
             );
@@ -43,6 +44,11 @@ export function CorrelationHeatmapCard({ data, gas }: { data?: Co2AnnResult["cor
         </div>
       ) : (
         <PlaceholderBox label="No correlations returned" height="h-44" />
+      )}
+      {data?.some((c) => c.p !== undefined) && (
+        <p className="mt-3 text-xs text-[var(--color-text-quaternary)]">
+          {data.some((c) => (c.p ?? 1) < 0.05) ? "* p<0.05, ** p<0.01, *** p<0.001: unlikely to be chance." : "None of these links is statistically significant (all p of 0.05 or more), so weather explains little of the day-to-day change."}
+        </p>
       )}
     </Card>
   );
@@ -52,12 +58,15 @@ export function ModelMetricsCard({
   audience,
   data,
   unit,
+  weekly = false,
 }: {
   audience: Audience;
   data?: Co2AnnResult["timeSeries"];
   unit?: string;
+  weekly?: boolean;
 }) {
   const m = data ? annMetrics(data) : null;
+  const prev = weekly ? "last week" : "yesterday";
   const naive = data ? naiveMetrics(data) : null;
   return (
     <Card className="p-5">
@@ -72,15 +81,15 @@ export function ModelMetricsCard({
           <MetricRow label="R²" value={m.r2.toFixed(2)} />
           {m.mape !== null && <MetricRow label="MAPE" value={`${m.mape.toFixed(1)}%`} />}
           <MetricRow label={unit ? `Bias (${unit})` : "Bias"} value={`${m.bias > 0 ? "+" : ""}${fmt(m.bias)}`} />
-          {naive && <MetricRow label={unit ? `Reference: same as yesterday, RMSE (${unit})` : "Reference: same as yesterday, RMSE"} value={fmt(naive.rmse)} />}
+          {naive && <MetricRow label={unit ? `Reference: same as ${prev}, RMSE (${unit})` : `Reference: same as ${prev}, RMSE`} value={fmt(naive.rmse)} />}
           {m.r2 < 0 && (
             <p className="mt-2 text-xs text-[var(--color-warning)] leading-relaxed">
-              R² below 0 means the model did worse than simply predicting the average on these days.
+              R² below 0 means the model did worse than simply predicting the average on these {weekly ? "weeks" : "days"}.
             </p>
           )}
           <details className="mt-3 text-xs text-[var(--color-text-tertiary)] leading-relaxed no-print">
             <summary className="cursor-pointer text-[var(--color-text-secondary)] font-medium">What do these numbers mean?</summary>
-            <p className="mt-1.5"><strong>RMSE</strong> and <strong>MAE</strong> are the typical size of the forecast's error, in the same unit as the gas. Smaller is better. <strong>R²</strong> is how much of the real ups and downs the model captured: 1.0 is perfect, 0 means no better than guessing the average, and below 0 means worse than that. <strong>MAPE</strong> is the average error as a percentage of the real value. <strong>Reference</strong> is a simple yardstick: guessing that each day equals the day before. <strong>Bias</strong> shows whether the model tends to over-predict (+) or under-predict (−).</p>
+            <p className="mt-1.5"><strong>RMSE</strong> and <strong>MAE</strong> are the typical size of the forecast's error, in the same unit as the gas. Smaller is better. <strong>R²</strong> is how much of the real ups and downs the model captured: 1.0 is perfect, 0 means no better than guessing the average, and below 0 means worse than that. <strong>MAPE</strong> is the average error as a percentage of the real value. <strong>Reference</strong> is a simple yardstick: guessing that each {weekly ? "week" : "day"} equals the {weekly ? "week" : "day"} before. <strong>Bias</strong> shows whether the model tends to over-predict (+) or under-predict (−).</p>
           </details>
           {audience === "policy" && (
             <div className="mt-4 p-3 bg-[var(--color-primary-subtle)] rounded-lg border border-[var(--color-primary)]/20">

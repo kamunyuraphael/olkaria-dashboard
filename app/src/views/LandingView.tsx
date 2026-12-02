@@ -142,7 +142,7 @@ export function LandingView() {
               above.
             </h1>
             <p className="mt-5 text-base text-[var(--color-text-tertiary)] leading-relaxed max-w-lg">
-              A focused workspace for forecasting CO&#8322; from your own daily readings,
+              A focused workspace for forecasting CO&#8322;, SO&#8322; and CH&#8324; from your own readings,
               and for gas dispersion mapping for any site you study, built to show what
               was actually measured, not invented.
             </p>

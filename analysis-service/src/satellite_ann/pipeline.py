@@ -451,7 +451,7 @@ def normalize_uploaded_frame(raw: pd.DataFrame, gas: str) -> tuple[pd.DataFrame,
 def run_uploaded_ann(gas: str, raw: pd.DataFrame) -> dict:
     """Entry point for the user-upload path: same forecast as the satellite
     path, fed from one combined uploaded file instead of a satellite fetch."""
-    if gas in ("SO2", "CH4", "H2S"):  # these follow the follow-up notebook, not the CO2 one
+    if gas in ("SO2", "CH4"):  # these follow the follow-up notebook, not the CO2 one
         from src.satellite_ann.gas_ann import run_uploaded_gas_ann
 
         return run_uploaded_gas_ann(gas, raw)

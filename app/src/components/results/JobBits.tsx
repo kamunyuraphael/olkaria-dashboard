@@ -1,6 +1,6 @@
 import type { JobSummary, JobStage } from "@/models/jobs.types";
 
-const GAS_LABEL: Record<string, string> = { SO2: "SO₂", CH4: "CH₄", CO2: "CO₂", H2S: "H₂S" };
+const GAS_LABEL: Record<string, string> = { SO2: "SO₂", CH4: "CH₄", CO2: "CO₂" };
 export const gasLabel = (g: string) => GAS_LABEL[g] ?? g;
 
 export function jobTitle(job: JobSummary): string {

@@ -90,7 +90,7 @@ export function AnalysisFailedState({
   );
 }
 
-const GAS_NAME: Record<string, string> = { CO2: "CO₂", CH4: "CH₄", SO2: "SO₂", H2S: "H₂S" };
+const GAS_NAME: Record<string, string> = { CO2: "CO₂", CH4: "CH₄", SO2: "SO₂" };
 
 export function AnalysisUploadEmptyState({
   requirements,

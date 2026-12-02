@@ -15,7 +15,6 @@ const BASE: Record<Gas, { mean: number; amp: number; noise: number }> = {
   CO2: { mean: 415, amp: 4, noise: 0.8 },
   CH4: { mean: 1900, amp: 25, noise: 6 },
   SO2: { mean: 1e-4, amp: 2e-5, noise: 2e-5 },
-  H2S: { mean: 4.2e-5, amp: 8e-6, noise: 6e-6 },
 };
 
 /** Made-up readings in the exact upload format (daily for CO2 and SO2, weekly for CH4). For trying the tool out only. */
@@ -36,7 +35,7 @@ export function sampleAnnCsv(gas: Gas): string {
     const pres = 845 + 2 * season + (r() - 0.5) * 2;
     const rain = r() < 0.2 ? r() * 8 : 0;
     const gasV = b.mean + b.amp * season - 0.6 * (ws - 3) * (b.amp / 4) + (0.2 * (temp - 19) * b.amp) / 4 + (r() - 0.5) * b.noise * 2;
-    const g = gas === "SO2" || gas === "H2S" ? gasV.toExponential(4) : gasV.toFixed(2);
+    const g = gas === "SO2" ? gasV.toExponential(4) : gasV.toFixed(2);
     const base = [d, g, temp.toFixed(1), ws.toFixed(2), pres.toFixed(1), rain.toFixed(1)];
     if (gas !== "CO2") base.push((60 + 10 * season + (r() - 0.5) * 10).toFixed(0), (18 + 4 * season + (r() - 0.5) * 3).toFixed(1), (0.25 + 0.03 * season + (r() - 0.5) * 0.02).toFixed(3));
     rows.push(base.join(","));
@@ -61,7 +60,7 @@ export function sampleMetCsv(): string {
 
 /** Four small area sources (local metre coordinates) in the dispersion source format. */
 export function sampleSourcesCsv(gas: DispersionGas): string {
-  const scale = gas === "H2S" ? 0.02 : gas === "CH4" ? 0.5 : 2;
+  const scale = gas === "CH4" ? 0.5 : 2;
   const pts: [number, number, number][] = [
     [1000, 1000, 1], [1400, 1100, 1.6], [1200, 1500, 0.8], [900, 1400, 1.2],
   ];

@@ -17,9 +17,11 @@ export interface Co2AnnResult {
   correlations: {
     feature: string;
     r: number;
+    /** Two-sided p-value (SO2/CH4 runs). */
+    p?: number;
   }[];
   /** One-year-ahead ANN forecast (daily). Absent on older results. */
-  future?: { dates: string[]; values: number[] };
+  future?: { dates: string[]; values: number[]; assumption?: string };
   // Provenance + data-prep notes from the analysis-service. Absent on
   // results saved before uploads existed (those were all satellite runs).
   meta?: Co2AnnMeta;
@@ -39,10 +41,15 @@ export interface Co2AnnMeta {
   resampledToDaily?: boolean;
   /** Upload runs: days with no gas reading that were filled by interpolation. */
   filledDays?: number;
+  /** SO2/CH4 uploads: which weather columns the model used, and which optional ones were absent. */
+  driversUsed?: string[];
+  driversMissing?: string[];
+  frequency?: "daily" | "weekly";
+  resampled?: string | null;
   /** Upload runs: how numeric dates were read ("day-first-assumed" means the file never settled it). */
   dateOrder?: string;
   /** How the ANN was scored: on the last `window` days, date-aligned with SARIMA. */
-  annEvaluation?: { window: number; annInSample: boolean; annBiasCorrected: boolean };
+  annEvaluation?: { window: number; annInSample: boolean; annBiasCorrected: boolean; frequency?: "daily" | "weekly"; lookback?: number; driversUsed?: string[]; sarimaFallback?: boolean };
   /** Server had no analysis-service configured, so this is simulated output. */
   simulated?: boolean;
 }

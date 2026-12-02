@@ -48,7 +48,6 @@ const GASES: { id: Gas; label: string; disabled?: boolean }[] = (
     { id: "CO2", label: "CO₂" },
     { id: "CH4", label: "CH₄" },
     { id: "SO2", label: "SO₂" },
-    { id: "H2S", label: "H₂S" },
   ] as { id: Gas; label: string }[]
 ).map((g) => (isGasEnabled(g.id) ? g : { ...g, label: `${g.label} · soon`, disabled: true }));
 

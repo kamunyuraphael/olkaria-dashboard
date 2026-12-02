@@ -1,6 +1,6 @@
 import type { Gas } from "@/models/analysis.types";
 
-const GAS_LABEL: Record<Gas, string> = { SO2: "SO₂", CH4: "CH₄", CO2: "CO₂", H2S: "H₂S" };
+const GAS_LABEL: Record<Gas, string> = { SO2: "SO₂", CH4: "CH₄", CO2: "CO₂" };
 
 // Reuses existing semantic tokens rather than introducing new ones -
 // each gas gets a stable, distinct color so it reads at a glance across
@@ -9,7 +9,6 @@ const GAS_TONE: Record<Gas, string> = {
   SO2: "text-[var(--color-warning)] bg-[var(--color-warning-subtle)]",
   CH4: "text-[var(--color-success)] bg-[var(--color-success-subtle)]",
   CO2: "text-[var(--color-primary)] bg-[var(--color-primary-subtle)]",
-  H2S: "text-[var(--color-error)] bg-[var(--color-error-subtle)]",
 };
 
 export function GasBadge({ gas }: { gas: Gas | string }) {

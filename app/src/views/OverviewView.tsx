@@ -6,7 +6,7 @@ import { useJobs } from "@/controllers/useJobs";
 import type { Page } from "@/models/analysis.types";
 import type { JobFilter } from "@/models/jobs.types";
 
-const GAS_LABEL: Record<string, string> = { CO2: "CO₂", CH4: "CH₄", SO2: "SO₂", H2S: "H₂S" };
+const GAS_LABEL: Record<string, string> = { CO2: "CO₂", CH4: "CH₄", SO2: "SO₂" };
 
 function StatTile({
   label,
@@ -90,7 +90,7 @@ export function OverviewView({
         <Card className="p-4 sm:p-5 flex flex-col">
           <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">ANN forecast</h3>
           <p className="text-sm text-[var(--color-text-tertiary)] mt-1 mb-4 leading-relaxed">
-            Upload a file of your readings and forecast CO₂, CH₄, SO₂ or H₂S with the ANN, compared against a SARIMA baseline.
+            Upload a file of your readings and forecast CO₂, SO₂ or CH₄ with the ANN, compared against a SARIMA baseline.
           </p>
           <button onClick={() => onNavigate("analysis")} className={`${primaryBtn} mt-auto self-start`}>
             Start ANN run

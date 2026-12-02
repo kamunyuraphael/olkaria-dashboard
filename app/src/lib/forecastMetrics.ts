@@ -48,5 +48,6 @@ export function naiveMetrics(ts: Co2AnnResult["timeSeries"]): ForecastMetrics | 
 /** Sensible decimals for the gas's magnitude (CH4 ~1900 ppb vs SO2 ~9). */
 export function fmt(v: number): string {
   const abs = Math.abs(v);
+  if (abs !== 0 && abs < 0.01) return v.toExponential(2); // e.g. SO2 column densities (~1e-4)
   return abs >= 100 ? v.toFixed(1) : abs >= 10 ? v.toFixed(2) : v.toFixed(3);
 }

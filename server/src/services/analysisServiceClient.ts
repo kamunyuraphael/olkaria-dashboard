@@ -41,9 +41,9 @@ function serviceHeaders(extra: Record<string, string> = {}): Record<string, stri
 
 export interface Co2AnnAnalysisOutput {
   timeSeries: { dates: string[]; actual: number[]; ann: (number | null)[]; sarima: number[] };
-  correlations: { feature: string; r: number }[];
+  correlations: { feature: string; r: number; p?: number }[];
   /** Next-year ANN forecast (absent on simulated output and older results). */
-  future?: { dates: string[]; values: number[] };
+  future?: { dates: string[]; values: number[]; assumption?: string };
   /** Provenance + data-prep notes from the analysis-service (source, time step, gaps filled...). */
   meta?: Record<string, unknown>;
 }
